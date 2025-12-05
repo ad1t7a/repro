@@ -1,0 +1,101 @@
+module(name = "repro")
+
+bazel_dep(name = "apple_support", version = "1.23.1")
+bazel_dep(name = "platforms", version = "0.0.8")
+bazel_dep(name = "googletest", version = "1.15.2")
+bazel_dep(name = "rules_cc", version = "0.1.1")
+bazel_dep(name = "drake", version = "0.0.0")
+
+git_override(
+    module_name = "drake",
+    remote = "https://github.com/RobotLocomotion/drake.git",
+    tag = "v1.45.0",
+)
+
+drake_dep_repositories = use_extension(
+    "@drake//tools/workspace:default.bzl",
+    "drake_dep_repositories",
+)
+use_repo(
+    drake_dep_repositories,
+    "fmt",
+    "spdlog",
+)
+
+bazel_dep(name = "bazel_ros2_rules")
+
+DRAKE_ROS_REPO_COMMIT = "d4db65a30f85c58470d692b4535fc1bb3b2de930"
+
+DRAKE_ROS_REPO_CHECKSUM = "ace35280f9e64488d30ef4bf8d81299f299073154aa72485f29926d71e749287"
+
+archive_override(
+    module_name = "bazel_ros2_rules",
+    sha256 = DRAKE_ROS_REPO_CHECKSUM,
+    strip_prefix = "drake-ros-{}/bazel_ros2_rules".format(DRAKE_ROS_REPO_COMMIT),
+    urls = [x.format(DRAKE_ROS_REPO_COMMIT) for x in [
+        "https://github.com/RobotLocomotion/drake-ros/archive/{}.tar.gz",
+    ]],
+)
+
+local_ros2 = use_extension(
+    "@bazel_ros2_rules//lib:extensions.bzl",
+    "local_ros2",
+)
+
+REQUIRED_ROS2_PACKAGES = [
+    "action_msgs",
+    "builtin_interfaces",
+    "cv_bridge",
+    "compressed_image_transport",
+    "compressed_depth_image_transport",
+    "diagnostic_msgs",
+    "geometry_msgs",
+    "image_transport",
+    "interactive_markers",
+    "mcap_vendor",
+    "message_filters",
+    "nav_msgs",
+    "rclcpp",
+    "rclcpp_action",
+    "rclpy",
+    "rcl_logging_interface",
+    "rmw_cyclonedds_cpp",
+    "ros2cli",
+    "ros2cli_common_extensions",
+    "rosbag2",
+    "ros2bag_mcap_cli",
+    "ros2bag_sqlite3_cli",
+    "rosbag2_storage",
+    "rosbag2_storage_mcap",
+    "rosidl_default_generators",
+    "rosidl_runtime_cpp",
+    "rosidl_typesupport_introspection_cpp",
+    "rviz2",
+    "sensor_msgs",
+    "stereo_msgs",
+    "std_msgs",
+    "std_srvs",
+    "theora_image_transport",
+    "tf2_eigen",
+    "tf2_geometry_msgs",
+    "tf2_ros_py",
+    "tf2_ros",
+    "unique_identifier_msgs",
+    "visualization_msgs",
+    "yaml_cpp_vendor",
+]
+
+local_ros2.distribution(
+    include_packages = REQUIRED_ROS2_PACKAGES,
+)
+use_repo(local_ros2, ros2 = "local_ros2")
+
+bazel_dep(name = "drake_ros")
+archive_override(
+    module_name = "drake_ros",
+    sha256 = DRAKE_ROS_REPO_CHECKSUM,
+    strip_prefix = "drake-ros-{}/drake_ros".format(DRAKE_ROS_REPO_COMMIT),
+    urls = [x.format(DRAKE_ROS_REPO_COMMIT) for x in [
+        "https://github.com/RobotLocomotion/drake-ros/archive/{}.tar.gz",
+    ]],
+)
