@@ -1,0 +1,18 @@
+# Default to an optimized build.
+build -c opt
+
+# Default build options.
+#build --force_pic
+build --strip=never
+
+# Require even system includes to be declared.
+build --strict_system_includes
+
+# Show test output on failure.
+test --test_output=errors
+
+# Use C++23 by default
+build --cxxopt='-std=c++23' 
+#build --cxxopt='-fexperimental-library' 
+build --host_cxxopt='-std=c++23'
+#build --host_cxxopt='-fexperimental-library'
